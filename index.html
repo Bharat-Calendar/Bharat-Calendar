@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7b1e1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Bharat Calendar</title>
+<style>
+:root{--maroon:#7b1e1e;--saffron:#e58b22;--cream:#fff8e9;--ink:#38251c;--muted:#806c5e;--line:#ead8bd;--green:#356b45}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff2d9,#fffaf1 280px);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:var(--maroon);color:#fff;padding:20px 16px;text-align:center;border-bottom:5px solid var(--saffron)}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;color:#ffe8c4}
+main{max-width:980px;margin:18px auto;padding:0 12px 40px}.toolbar,.panel{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 4px 16px #5b30100b}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button,select,input,textarea{font:inherit}button,select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}button{cursor:pointer}button.primary{background:var(--maroon);color:white;border-color:var(--maroon)}button:active{transform:scale(.98)}
+.monthbar{display:flex;align-items:center;gap:10px}.monthbar h2{min-width:160px;text-align:center;margin:0;font-size:20px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.week div{text-align:center;font-weight:700;color:var(--muted);padding:7px 0}
+.day{min-height:78px;border:1px solid #f0e3cf;border-radius:10px;padding:6px;background:#fff;position:relative;text-align:left}.day.dim{opacity:.38}.day.today{outline:2px solid var(--saffron)}.day.selected{background:#fff0d5;border-color:var(--saffron)}.day .num{font-weight:700}.day .fest{display:block;color:var(--maroon);font-size:10px;line-height:1.2;margin-top:5px;overflow-wrap:anywhere}.day .dot{position:absolute;right:7px;top:7px;width:6px;height:6px;background:var(--green);border-radius:50%}
+h3{margin:0 0 10px;color:var(--maroon)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.event{padding:9px 0;border-bottom:1px dashed var(--line)}.event:last-child{border:0}.date{font-weight:700;color:var(--maroon);font-size:13px}.muted{color:var(--muted);font-size:13px}.notearea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.panchangbox{background:#fff5e4;border:1px solid #f0d4a8;border-radius:12px;padding:12px}.pill{display:inline-block;background:#f8e4c5;color:#704018;border-radius:99px;padding:4px 9px;font-size:12px;margin:3px 3px 3px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+@media(max-width:650px){.grid2{grid-template-columns:1fr}.day{min-height:64px;padding:4px}.day .fest{font-size:9px}.monthbar h2{min-width:125px;font-size:17px}}
+</style></head>
+<body>
+<header><h1>🪔 Bharat Calendar 🇮🇳</h1><p>भारत के त्योहार • पंचांग मार्गदर्शिका • आपके निजी नोट्स</p></header>
+<main>
+<div class="toolbar">
+ <div class="monthbar"><button id="prev" aria-label="पिछला महीना">❮</button><h2 id="monthTitle"></h2><button id="next" aria-label="अगला महीना">❯</button><button id="today" class="primary">आज</button><input id="yearJump" type="number" min="1900" max="2100" aria-label="साल चुनें" placeholder="साल" style="width:88px;padding:9px;border:1px solid var(--line);border-radius:10px"></div>
+ <select id="language" aria-label="भाषा"><option value="hi">हिन्दी</option><option value="en">English</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select>
+</div>
+<section class="panel"><div class="week" id="week"></div><div class="days" id="days"></div></section>
+<div class="grid2">
+<section class="panel"><h3>📅 चुनी हुई तारीख</h3><div id="selectedDate" class="date"></div><div id="selectedFest" class="event muted">इस तारीख पर कोई प्रमुख त्योहार सूचीबद्ध नहीं है।</div><h3 style="margin-top:14px">📝 निजी नोट</h3><textarea id="note" class="notearea" placeholder="इस तारीख के लिए अपना नोट लिखें..."></textarea><div class="actions"><button class="primary" id="save">नोट सेव करें</button><button id="delete">नोट हटाएँ</button></div><div id="saveMsg" class="muted"></div></section>
+<section class="panel"><h3>🕉️ पंचांग मार्गदर्शिका</h3><div class="panchangbox"><div id="panchangDate" class="date"></div><p><b>पंचांग के पाँच अंग</b></p><span class="pill">तिथि</span><span class="pill">वार</span><span class="pill">नक्षत्र</span><span class="pill">योग</span><span class="pill">करण</span><p class="muted">इस संस्करण में दैनिक तिथि, नक्षत्र, योग, करण और शुभ मुहूर्त का लाइव/खगोलीय हिसाब उपलब्ध नहीं है। गलत जानकारी देने के बजाय इन्हें सत्यापित पंचांग से देखने की सलाह दी जाती है। शहर और परंपरा के अनुसार समय/तिथि में अंतर हो सकता है।</p><a href="https://www.drikpanchang.com/" target="_blank" rel="noopener">Drik Panchang पर विस्तृत पंचांग देखें ↗</a></div></section>
+</div>
+<section class="panel"><h3>🎉 त्योहार और राष्ट्रीय दिवस</h3><input id="search" placeholder="त्योहार खोजें..." style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px"><div id="festivalList"></div><p class="muted">कैलेंडर हर साल चलेगा। अभी चंद्र-आधारित त्योहारों की तारीखें 2026 के लिए हैं; गणतंत्र दिवस, स्वतंत्रता दिवस, गांधी जयंती और क्रिसमस हर साल दिखेंगे। अन्य वर्षों के त्योहारों की सही तारीखें अलग से अपडेट करनी होंगी।</p></section>
+</main><footer>Bharat Calendar • ऑफलाइन कैलेंडर और नोट्स आपके इसी डिवाइस में सेव होते हैं।</footer>
+<script>
+const festivals=[
+["2026-01-13","लोहड़ी"],["2026-01-14","मकर संक्रांति / पोंगल"],["2026-01-23","वसंत पंचमी"],["2026-01-26","गणतंत्र दिवस"],
+["2026-02-15","महाशिवरात्रि"],["2026-03-03","होलिका दहन"],["2026-03-04","होली"],["2026-03-19","गुड़ी पड़वा / उगादी / चैत्र नवरात्रि"],["2026-03-26","राम नवमी"],["2026-03-31","महावीर जयंती"],
+["2026-04-14","बैसाखी / विषु"],["2026-04-15","बोहाग बिहू"],["2026-07-16","जगन्नाथ रथयात्रा"],["2026-07-29","गुरु पूर्णिमा"],
+["2026-08-15","स्वतंत्रता दिवस"],["2026-08-26","ओणम"],["2026-08-28","रक्षा बंधन"],["2026-09-04","कृष्ण जन्माष्टमी"],["2026-09-14","गणेश चतुर्थी"],["2026-10-02","गांधी जयंती"],["2026-10-11","शारदीय नवरात्रि प्रारंभ"],["2026-10-19","दुर्गा अष्टमी / महानवमी"],["2026-10-20","दशहरा"],["2026-10-29","करवा चौथ"],["2026-11-06","धनतेरस"],["2026-11-08","दीपावली / लक्ष्मी पूजा"],["2026-11-10","गोवर्धन पूजा"],["2026-11-11","भाई दूज"],["2026-11-15","छठ पूजा"],["2026-11-24","गुरु नानक जयंती"],["2026-12-25","क्रिसमस"]
+];
+const months=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"],week=["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
+let view=new Date(), selected=new Date(); view.setDate(1);
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const map=Object.fromEntries(festivals.map(x=>[x[0],x[1]]));
+const annualEvents={"01-26":"गणतंत्र दिवस","08-15":"स्वतंत्रता दिवस","10-02":"गांधी जयंती","12-25":"क्रिसमस"};
+const fmt=d=>`${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+function render(){document.getElementById('monthTitle').textContent=months[view.getMonth()]+' '+view.getFullYear();document.getElementById('week').innerHTML=week.map(x=>`<div>${x}</div>`).join('');
+let first=new Date(view.getFullYear(),view.getMonth(),1), start=new Date(first);start.setDate(1-first.getDay());let out='';
+for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let k=key(d),f=map[k]||annualEvents[k.slice(5)];out+=`<button class="day ${d.getMonth()!=view.getMonth()?'dim':''} ${k===key(new Date())?'today':''} ${k===key(selected)?'selected':''}" data-date="${k}"><span class="num">${d.getDate()}</span>${f?`<span class="fest">${f}</span>`:''}</button>`}
+document.getElementById('days').innerHTML=out;document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{selected=new Date(b.dataset.date+'T12:00:00');render();loadNote()});document.getElementById('selectedDate').textContent=fmt(selected);document.getElementById('panchangDate').textContent=fmt(selected);document.getElementById('selectedFest').textContent=map[key(selected)]||annualEvents[key(selected).slice(5)]||'इस तारीख पर कोई प्रमुख त्योहार सूचीबद्ध नहीं है।';document.getElementById('yearJump').value=view.getFullYear()}
+function loadNote(){document.getElementById('note').value=localStorage.getItem('bharat-note-'+key(selected))||'';document.getElementById('saveMsg').textContent=''}
+document.getElementById('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};document.getElementById('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};document.getElementById('today').onclick=()=>{selected=new Date();view=new Date(selected.getFullYear(),selected.getMonth(),1);render();loadNote()};
+document.getElementById('yearJump').onchange=e=>{const y=Number(e.target.value);if(y>=1900&&y<=2100){view=new Date(y,view.getMonth(),1);selected=new Date(y,selected.getMonth(),Math.min(selected.getDate(),new Date(y,selected.getMonth()+1,0).getDate()));render();loadNote()}else{alert('कृपया 1900 से 2100 के बीच साल चुनें।');e.target.value=view.getFullYear()}};
+document.getElementById('save').onclick=()=>{localStorage.setItem('bharat-note-'+key(selected),document.getElementById('note').value);document.getElementById('saveMsg').textContent='नोट सेव हो गया ✓'};document.getElementById('delete').onclick=()=>{localStorage.removeItem('bharat-note-'+key(selected));document.getElementById('note').value='';document.getElementById('saveMsg').textContent='नोट हटा दिया गया'};
+function list(q=''){const rows=[...festivals,...Object.entries(annualEvents).map(([md,name])=>[`हर साल-${md}`,name])].filter(x=>x[1].toLowerCase().includes(q.toLowerCase())||x[0].includes(q));document.getElementById('festivalList').innerHTML=rows.map(x=>{let label=x[0].startsWith('हर साल-')?'हर साल • '+x[0].slice(6):new Date(x[0]+'T12:00:00').toLocaleDateString('hi-IN',{day:'numeric',month:'long',weekday:'short'});return `<div class="event"><span class="date">${label}</span> — ${x[1]}</div>`}).join('')||'<p class="muted">कोई त्योहार नहीं मिला।</p>'}
+document.getElementById('search').oninput=e=>list(e.target.value);
+document.getElementById('language').onchange=e=>{if(e.target.value!=='hi')alert('इस संस्करण में त्योहारों और मुख्य जानकारी की भाषा अभी हिन्दी है। अन्य भाषाओं का अनुवाद अगले अपडेट में जोड़ा जाएगा।')};
+render();loadNote();list();
+</script><script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body></html>
